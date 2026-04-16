@@ -1,0 +1,83 @@
+{
+    "Balance": 631.0899999999998,
+    "Income": 656.09,
+    "Income date": 3,
+    "LastAppliedIncome": "2026-04",
+    "Currency": "\u20ac",
+    "Monthly": [
+        {
+            "Name": "loyer",
+            "Amount": 220.73,
+            "Day": 4,
+            "LastApplied": null
+        }
+    ],
+    "Transactions": [
+        {
+            "Name": "Income fix",
+            "Amount": 656.09,
+            "Type": "Fix",
+            "Date": "2026-03-08"
+        },
+        {
+            "Name": "fix",
+            "Amount": 697.98,
+            "Type": "FIX",
+            "Date": "2026-04-14"
+        },
+        {
+            "Name": "fix",
+            "Amount": 1000.0,
+            "Type": "fix",
+            "Date": "2026-04-14"
+        },
+        {
+            "Name": "fix",
+            "Amount": 3505.8,
+            "Type": "income",
+            "Date": "2026-04-14"
+        },
+        {
+            "Name": "fix",
+            "Amount": 2300.0,
+            "Type": "INCOME",
+            "Date": "2026-04-14"
+        },
+        {
+            "Name": "test",
+            "Amount": 1.0,
+            "Type": "food",
+            "Date": "2026-04-14"
+        },
+        {
+            "Name": "4548.39",
+            "Amount": 4548.39,
+            "Type": "fix",
+            "Date": "2026-04-14"
+        },
+        {
+            "Name": "fix",
+            "Amount": 1097.66,
+            "Type": "income",
+            "Date": "2026-04-14"
+        },
+        {
+            "Name": "tcl",
+            "Amount": 25.0,
+            "Type": "month",
+            "Date": "2026-04-14"
+        },
+        {
+            "Name": "fix",
+            "Amount": 681.09,
+            "Type": "income",
+            "Date": "2026-04-14"
+        },
+        {
+            "Name": "tcl",
+            "Amount": 25.0,
+            "Type": "month",
+            "Date": "2026-04-14"
+        }
+    ]
+}
