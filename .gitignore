@@ -4,3 +4,4 @@ __pycache__/
 
 # Données personnelles, créées au premier lancement
 data.json
+transactions.csv

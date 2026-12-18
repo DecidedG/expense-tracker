@@ -6,11 +6,11 @@ Suivi de budget en ligne de commande, écrit en Python. Projet personnel en cour
 
 - Saisie du solde, du revenu mensuel et du jour de paie au premier lancement
 - Ajout de transactions et affichage de l'historique
-- Dépenses mensuelles récurrentes (ajout, suppression, liste)
+- Dépenses mensuelles récurrentes, déduites du solde à leur date, avec rattrapage des mois manqués
+- Export des transactions en CSV
+- Graphique des dépenses par catégorie dans le terminal
 - Modification du revenu
 - Sauvegarde dans un fichier JSON local
-
-L'export CSV et les graphiques figurent dans le menu, mais ne sont pas encore développés.
 
 ## Lancer le programme
 
@@ -23,3 +23,9 @@ python main.py
 ```
 
 Le fichier `data.json` est créé au premier lancement et reste sur votre machine.
+
+## Tests
+
+```bash
+python -m unittest
+```

@@ -1,3 +1,4 @@
+import csv
 import datetime
 import json
 import os
@@ -43,7 +44,7 @@ def setup():
         "Balance": balance,
         "Income": income,
         "Income date": dt,
-        "LastAppliedIncome" : None,
+        "LastAppliedIncome": FirstApplied(dt, datetime.date.today()),
         "Currency": currency,
         "Monthly": [],
         "Transactions": []
@@ -115,7 +116,7 @@ def AddTransaction(data):
                 print("Amount must be positive")
         except ValueError:
             print("Amount must be a number")
-    typet = input("Type: ")
+    typet = input("Type ('income' for money received, or a category like food, rent...): ").strip()
     date = datetime.date.today().strftime("%Y-%m-%d")
     new = {
         "Name": name,
@@ -124,18 +125,51 @@ def AddTransaction(data):
         "Date": date
     }
     transaction.append(new)
+    data["Balance"] += SignedAmount(new)
 
 
-def BalanceCalc(data):
+def IsIncome(transaction):
+    return transaction["Type"].strip().upper() == "INCOME"
+
+
+def SignedAmount(transaction):
+    if IsIncome(transaction):
+        return transaction["Amount"]
+    return -transaction["Amount"]
+
+
+def ExportCSV(data, filename="transactions.csv"):
     transactions = data["Transactions"]
-    balance = 0
-    for t in transactions:
-        if t["Type"].upper() == "INCOME":
-            balance += t["Amount"]
-        else:
-            balance -= t["Amount"]
+    if not transactions:
+        print("No transactions to export.")
+        return
+    try:
+        # utf-8-sig so that Excel shows accents correctly
+        with open(filename, "w", newline="", encoding="utf-8-sig") as f:
+            writer = csv.DictWriter(f, fieldnames=["Date", "Name", "Type", "Amount"])
+            writer.writeheader()
+            writer.writerows(transactions)
+    except PermissionError:
+        print(f"Cannot write {filename}. Close it if it is open in another program.")
+        return
+    print(f"{len(transactions)} transaction(s) exported to {filename}.")
 
-    return balance
+
+def ShowCharts(data, width=30):
+    totals = {}
+    for t in data["Transactions"]:
+        if not IsIncome(t):
+            category = t["Type"].strip().capitalize() or "Other"
+            totals[category] = totals.get(category, 0) + t["Amount"]
+    if not totals:
+        print("No expenses to show.")
+        return
+
+    print("\nExpenses by type\n")
+    biggest = max(totals.values())
+    for category, total in sorted(totals.items(), key=lambda x: x[1], reverse=True):
+        bar = "#" * max(1, round(total / biggest * width))
+        print(f"{category[:15]:<15} {bar:<{width}} {data['Currency']}{total:.2f}")
 
 def EditMonthly(data):
     monthly = data["Monthly"]
@@ -150,7 +184,7 @@ def EditMonthly(data):
         try:
             addel = int(input("\n"))
         except ValueError:
-            print("Choose between 1 and 2.")
+            print("Choose between 0 and 2.")
             continue
 
         if addel == 0:
@@ -181,7 +215,7 @@ def EditMonthly(data):
                 {"Name": name,
                  "Amount": amount,
                  "Day" : day,
-                 "LastApplied" : None
+                 "LastApplied": FirstApplied(day, datetime.date.today())
                  }
             )
             print("Monthly expense added.")
@@ -222,27 +256,47 @@ def ViewMonthly(data):
 
 
 
-def checkly(data):
-    monthly = data["Monthly"]
+def MonthIndex(month):
+    year, m = month.split("-")
+    return int(year) * 12 + int(m) - 1
+
+
+def MonthName(index):
+    return f"{index // 12}-{index % 12 + 1:02d}"
+
+
+def FirstApplied(day, today):
+    # A day already past this month is included in the balance the user typed in,
+    # so the first payment is next month. Otherwise it is still to come this month.
+    current = today.year * 12 + today.month - 1
+    return MonthName(current if day < today.day else current - 1)
+
+
+def PaymentsDue(last, day, today):
+    """Number of payments due since the month `last`, and the last month paid."""
+    current = today.year * 12 + today.month - 1
+    paid = MonthIndex(last or FirstApplied(day, today))
+    latest = current if day <= today.day else current - 1
+    count = max(0, latest - paid)
+    return count, MonthName(paid + count)
+
+
+def checkly(data, today=None):
+    today = today or datetime.date.today()
     balance = data["Balance"]
-    income = data["Income"]
-    tdy = datetime.date.today()
-    today = datetime.date.today()
-    day = today.day
-    month = tdy.strftime("%Y-%m")
 
+    for c in data["Monthly"]:
+        count, c["LastApplied"] = PaymentsDue(c.get("LastApplied"), c["Day"], today)
+        if count:
+            total = c["Amount"] * count
+            balance -= total
+            print(f"{c['Name']}: {count} payment(s) processed. {total:.2f} deducted from balance.")
 
-    for c in monthly:
-        if c["Day"] >= tdy.day and c.get("LastApplied") != month:
-            balance -= c["Amount"]
-            c["LastApplied"] = month
-            print(f"{c['Name']} payment processed. {c['Amount']:.2f} deducted from balance.")
-
-
-    if day >= data["Income date"] and data["LastAppliedIncome"] != month:
-        balance += income
-        data["LastAppliedIncome"] = month
-        print(f"Income {data['Income']:.2f} added to balance.")
+    count, data["LastAppliedIncome"] = PaymentsDue(data["LastAppliedIncome"], data["Income date"], today)
+    if count:
+        total = data["Income"] * count
+        balance += total
+        print(f"Income: {count} payment(s), {total:.2f} added to balance.")
 
     return balance
 
@@ -318,15 +372,12 @@ def main():
 
         if option == 1:
             AddTransaction(data)
-            data["Balance"] = BalanceCalc(data)
         elif option == 2:
             ViewTransactions(data)
         elif option == 3:
-            print("Option currently unavailable")
-            continue
+            ExportCSV(data)
         elif option == 4:
-            print("Option currently unavailable")
-            continue
+            ShowCharts(data)
         elif option == 5:
             ViewMonthly(data)
         elif option == 6:
@@ -341,6 +392,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
