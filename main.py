@@ -1,5 +1,3 @@
-import csv
-import matplotlib.pyplot as plt
 import datetime
 import json
 import os
@@ -92,7 +90,7 @@ def menu(data):
 def ViewTransactions(data):
     transactions = data["Transactions"]
     if not transactions:
-        print("No Transacations to show.")
+        print("No transactions to show.")
         return
     else:
         for i in transactions:

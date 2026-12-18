@@ -1,1 +1,6 @@
- 
+.idea/
+__pycache__/
+.venv/
+
+# Données personnelles, créées au premier lancement
+data.json
